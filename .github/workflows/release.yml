@@ -1,0 +1,109 @@
+name: Release Panini-LID Artifacts
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install build & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install build pytest
+          pip install -e ".[dev]"
+      - name: Run tests
+        run: pytest
+      - name: Build sdist and wheel
+        run: python -m build --outdir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[onnx]" pyinstaller
+      - name: Build Windows CLI executable
+        run: |
+          pyinstaller --onefile --name panini-lid-windows-x64 `
+            --add-data "panini_meta.json;." `
+            --add-data "languages.json;." `
+            --add-data "mel_filters.f32;." `
+            --add-data "weights;weights" `
+            panini_lid/cli.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-exe
+          path: dist/panini-lid-windows-x64.exe
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build Android Debug APK
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+      - name: Copy APK
+        run: |
+          mkdir -p release-apk
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk release-apk/Panini-LID-android-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release-apk/Panini-LID-android-debug.apk
+
+  publish-release:
+    needs: [build-python, build-windows-exe, build-android-apk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "Panini-LID ${{ inputs.tag || github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            release-artifacts/python-dist/*
+            release-artifacts/windows-exe/*
+            release-artifacts/android-apk/*
+            weights/panini_lid.safetensors
+            weights/panini_lid.onnx
+            weights/panini_lid.asiker
+            mel_filters.f32
+            panini_meta.json
+            languages.json

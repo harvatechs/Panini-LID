@@ -14,6 +14,11 @@ _SHARED_ROOT = Path(sys.prefix) / "share" / "panini_lid"
 
 
 def _resolve_asset(rel_path: str) -> Path:
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass is not None:
+        bundled = Path(meipass) / rel_path
+        if bundled.exists():
+            return bundled
     local = PACKAGE_ROOT / rel_path
     if local.exists():
         return local
