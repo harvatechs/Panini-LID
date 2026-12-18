@@ -1,0 +1,228 @@
+{
+  "model": "Panini-LID",
+  "organization": "Asimov Super Intelligence",
+  "version": "1.0.0",
+  "upstream_weights_version": "0.2.1",
+  "task": "spoken-language-identification",
+  "audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "window_seconds": 30,
+    "recommended_windows": 3,
+    "note": "Sample windows spread across the recording ranked by 3-6 Hz syllable-rate modulation energy. Average softmax probabilities across windows rather than counting votes."
+  },
+  "frontend": {
+    "n_fft": 400,
+    "hop_length": 160,
+    "n_mels": 80,
+    "frames": 3000,
+    "window": "hann_periodic",
+    "log": "log10",
+    "clamp_min": 1e-10,
+    "floor_below_peak_db": 8.0,
+    "affine": {
+      "add": 4.0,
+      "divide": 4.0
+    },
+    "input_shape": [
+      1,
+      80,
+      3000
+    ],
+    "input_layout": "log-mel, mel-major (B, 80, 3000)",
+    "filterbank": "mel_filters.f32"
+  },
+  "architecture": {
+    "type": "whisper-tiny-encoder-bottleneck-asp",
+    "conv_stem": {
+      "conv1": {
+        "in_channels": 80,
+        "out_channels": 384,
+        "kernel_size": 3,
+        "stride": 1,
+        "padding": 1,
+        "activation": "gelu"
+      },
+      "conv2_bottleneck": {
+        "in_channels": 384,
+        "out_channels": 128,
+        "kernel_size": 3,
+        "stride": 2,
+        "padding": 1,
+        "activation": "none"
+      },
+      "conv2_proj": {
+        "in_features": 128,
+        "out_features": 384,
+        "activation": "gelu"
+      }
+    },
+    "encoder": {
+      "layers": 3,
+      "d_model": 384,
+      "n_heads": 6,
+      "head_dim": 64,
+      "attn_scale": 0.125,
+      "d_ff": 1536,
+      "seq_len": 1500,
+      "norm_eps": 1e-05,
+      "pre_norm": true,
+      "positional_embedding": "sinusoidal_1500x384"
+    },
+    "pooling": {
+      "type": "attentive_statistics_pooling",
+      "attn_bottleneck": 128,
+      "attn_activation": "tanh",
+      "mask_threshold": 0.01,
+      "mask_fill": -10000.0,
+      "var_clamp_min": 1e-06,
+      "output_dim": 768
+    },
+    "classifier": {
+      "hidden_dim": 128,
+      "activation": "gelu",
+      "num_classes": 99
+    }
+  },
+  "artifacts": {
+    "safetensors": {
+      "file": "weights/panini_lid.safetensors",
+      "precision": "fp16_weights_fp32_norms_biases",
+      "input": "mel",
+      "output": "logits"
+    },
+    "onnx": {
+      "file": "weights/panini_lid.onnx",
+      "opset": 17,
+      "precision": "fp32",
+      "input": "mel",
+      "output": "logits"
+    },
+    "asiker": {
+      "file": "weights/panini_lid.asiker",
+      "format": "Asimov Kernel (ASIKER v4)",
+      "magic": "ASIK",
+      "precision": "fp16_weights_fp32_norms_biases",
+      "input": "mel",
+      "output": "logits"
+    },
+    "filterbank": {
+      "file": "mel_filters.f32",
+      "layout": "uint32 mels, uint32 bins, then mels*bins float32, little-endian, mel-major"
+    }
+  },
+  "output": {
+    "logits": 99,
+    "order": "languages.json",
+    "decision": "argmax over averaged softmax across windows"
+  },
+  "reliability": {
+    "min_margin": 0.25,
+    "always_unreliable_languages": [
+      "no",
+      "sv",
+      "da"
+    ]
+  },
+  "languages": [
+    "af",
+    "am",
+    "ar",
+    "as",
+    "az",
+    "be",
+    "bg",
+    "bn",
+    "bs",
+    "ca",
+    "ceb",
+    "ckb",
+    "cs",
+    "cy",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "eu",
+    "fa",
+    "ff",
+    "fi",
+    "fil",
+    "fr",
+    "ga",
+    "gl",
+    "gu",
+    "ha",
+    "he",
+    "hi",
+    "hr",
+    "hu",
+    "hy",
+    "id",
+    "ig",
+    "is",
+    "it",
+    "ja",
+    "jv",
+    "ka",
+    "kam",
+    "kk",
+    "km",
+    "kn",
+    "ko",
+    "ky",
+    "lb",
+    "lg",
+    "ln",
+    "lo",
+    "lt",
+    "luo",
+    "lv",
+    "mi",
+    "mk",
+    "ml",
+    "mn",
+    "mr",
+    "ms",
+    "mt",
+    "my",
+    "ne",
+    "nl",
+    "no",
+    "nso",
+    "ny",
+    "om",
+    "or",
+    "pa",
+    "pl",
+    "ps",
+    "pt",
+    "ro",
+    "ru",
+    "sd",
+    "sk",
+    "sl",
+    "sn",
+    "so",
+    "sr",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "tg",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "uz",
+    "vi",
+    "wo",
+    "xh",
+    "yo",
+    "yue",
+    "zh",
+    "zu"
+  ]
+}

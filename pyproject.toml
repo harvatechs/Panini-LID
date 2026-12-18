@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panini-lid"
+version = "1.0.0"
+description = "Panini-LID by Asimov Super Intelligence: On-device spoken language identification across 99 languages."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Asimov Super Intelligence" }
+]
+requires-python = ">=3.10"
+keywords = [
+    "spoken-language-identification",
+    "language-detection",
+    "speech",
+    "audio-classification",
+    "panini-lid",
+    "asimov-super-intelligence",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "torch>=2.1",
+    "safetensors>=0.4",
+    "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+onnx = ["onnxruntime>=1.16"]
+dev = ["pytest>=8.0", "onnx>=1.15", "onnxruntime>=1.16"]
+
+[project.scripts]
+panini-lid = "panini_lid.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["panini_lid*"]
+
+[tool.setuptools.data-files]
+"share/panini_lid" = ["panini_meta.json", "languages.json", "mel_filters.f32"]
+"share/panini_lid/weights" = ["weights/panini_lid.safetensors", "weights/panini_lid.onnx", "weights/panini_lid.asiker"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"

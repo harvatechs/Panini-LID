@@ -1,0 +1,12 @@
+{
+  "appName": "Panini Studio",
+  "subtitle": "Spoken Language Identification",
+  "orgName": "Asimov Super Intelligence",
+  "seedColor": "#4F46E5",
+  "darkMode": false,
+  "logoDataUrl": null,
+  "showReliabilityWarnings": true,
+  "defaultTopK": 5,
+  "defaultNumWindows": 3,
+  "defaultBackend": "torch"
+}

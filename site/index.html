@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panini-LID — On-Device Spoken Language Identification Across 99 Languages</title>
+    <meta
+      name="description"
+      content="Panini-LID by Asimov Super Intelligence: compact 14.0 MB on-device spoken language identification across 99 languages with 3–6 Hz syllable-rate windowing and 0.25 margin-gated abstention."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Panini-LID — Spoken Language Identification Across 99 Languages" />
+    <meta
+      property="og:description"
+      content="Acoustic-first ASR routing across 99 languages. 14.0 MB Safetensors, 13.99 MB ASIKER, 25.6 MB ONNX."
+    />
+    <meta property="og:image" content="./assets/banner.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="./assets/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('panini-theme');
+          if (saved === 'dark' || saved === 'light') {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Panini-LID",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Cross-platform",
+        "softwareVersion": "1.0.0",
+        "license": "https://opensource.org/licenses/Apache-2.0",
+        "author": {
+          "@type": "Organization",
+          "name": "Asimov Super Intelligence"
+        },
+        "description": "On-device spoken language identification across 99 languages with 3-6 Hz syllable-rate windowing and 0.25 margin-gated abstention."
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

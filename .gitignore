@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node / Web / Vite
+node_modules/
+site/dist/
+web-app/frontend/dist/
+*.tsbuildinfo
+
+# Android / Gradle
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.iml
+
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Sample audio & OS artifacts
+*.wav
+*.flac
+*.mp3
+.DS_Store
+Thumbs.db
+
+# Internal workspace planning & tooling
+DESIGN.md
+PRODUCT.md
+plan.md
+.impeccable/
