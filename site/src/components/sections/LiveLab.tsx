@@ -65,6 +65,7 @@ export function LiveLab() {
   const [activePreset, setActivePreset] = useState<string>(PRESET_EXAMPLES[0].id);
   const [liveResult, setLiveResult] = useState<InferenceResult | null>(null);
   const [recording, setRecording] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -92,6 +93,14 @@ export function LiveLab() {
     if (!file) return;
     await processBlob(file);
     e.target.value = '';
+  }
+
+  async function handleDrop(e: React.DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setDragActive(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    await processBlob(file);
   }
 
   async function toggleMic() {
@@ -159,30 +168,54 @@ export function LiveLab() {
 
               <div className="lab-controls__group">
                 <span className="lab-label">Live ONNX Runtime Web (On-Device)</span>
-                <div className="lab-actions">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="audio/*"
-                    className="sr-only"
-                    onChange={handleFileChange}
-                  />
-                  <Button
-                    variant="primary"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={engineState === 'loading' || recording}
-                  >
-                    <Upload size={16} aria-hidden="true" />
-                    <span>{engineState === 'loading' ? 'Running...' : 'Upload Audio File'}</span>
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    onClick={toggleMic}
-                    disabled={engineState === 'loading'}
-                  >
-                    {recording ? <Square size={15} aria-hidden="true" /> : <Mic size={16} aria-hidden="true" />}
-                    <span>{recording ? 'Stop & Identify' : 'Record Mic'}</span>
-                  </Button>
+                <div
+                  className={`lab-dropzone ${dragActive ? 'is-drag' : ''}`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragActive(true);
+                  }}
+                  onDragLeave={() => setDragActive(false)}
+                  onDrop={handleDrop}
+                >
+                  <p className="lab-dropzone__hint">
+                    Drag &amp; drop <code>.wav</code>, <code>.mp3</code>, <code>.ogg</code>, <code>.flac</code>, or <code>.webm</code> audio here
+                  </p>
+                  <div className="lab-actions">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="audio/*"
+                      className="sr-only"
+                      onChange={handleFileChange}
+                    />
+                    <Button
+                      variant="primary"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={engineState === 'loading' || recording}
+                    >
+                      <Upload size={16} aria-hidden="true" />
+                      <span>{engineState === 'loading' ? 'Running...' : 'Upload Audio File'}</span>
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={toggleMic}
+                      disabled={engineState === 'loading'}
+                      className={recording ? 'btn--recording' : ''}
+                    >
+                      {recording ? (
+                        <>
+                          <span className="rec-dot" aria-hidden="true" />
+                          <Square size={14} aria-hidden="true" />
+                          <span>Stop &amp; Identify</span>
+                        </>
+                      ) : (
+                        <>
+                          <Mic size={16} aria-hidden="true" />
+                          <span>Record Mic</span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
                 <p className="lab-status">
                   <Cpu size={14} aria-hidden="true" />
@@ -232,6 +265,27 @@ export function LiveLab() {
 
               {displayed.abstentionReason && (
                 <div className="lab-abstention">{displayed.abstentionReason}</div>
+              )}
+
+              {liveResult && liveResult.envelopePreview.length > 0 && (
+                <div className="lab-waveform" aria-label="Analyzed audio amplitude envelope">
+                  <div className="lab-waveform__bars">
+                    {Array.from(liveResult.envelopePreview, (amp, idx) => (
+                      <span
+                        key={idx}
+                        className="lab-waveform__bar"
+                        style={{ height: `${Math.max(10, Math.round(amp * 100))}%` }}
+                      />
+                    ))}
+                  </div>
+                  <div className="lab-waveform__meta tabular">
+                    <span>Duration: {liveResult.durationSec.toFixed(1)} s</span>
+                    <span>
+                      Selected windows: {liveResult.windowScores.filter((w) => w.selected).length} /{' '}
+                      {liveResult.windowScores.length}
+                    </span>
+                  </div>
+                </div>
               )}
 
               <div className="prob-list">

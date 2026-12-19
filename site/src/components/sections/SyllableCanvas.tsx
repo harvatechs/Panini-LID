@@ -149,6 +149,16 @@ export function SyllableCanvas() {
       }
       ctx.stroke();
 
+      // Time axis ticks
+      ctx.fillStyle = muted;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'bottom';
+      const ticks = ['0s', '15s', '30s', '45s'];
+      ticks.forEach((label, idx) => {
+        const tx = idx === 0 ? 6 : idx === ticks.length - 1 ? w - 24 : (w * idx) / (ticks.length - 1) - 10;
+        ctx.fillText(label, tx, h - 4);
+      });
+
       ctx.restore();
 
       if (!reducedMotion) {
@@ -158,7 +168,17 @@ export function SyllableCanvas() {
     };
 
     draw();
+
+    const themeObserver = new MutationObserver(() => {
+      if (reducedMotion) draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     return () => {
+      themeObserver.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [mode]);

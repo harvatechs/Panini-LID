@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { INTEGRATION_SNIPPETS } from '../../content/integrations';
 import { SITE_CONFIG } from '../../content/siteConfig';
@@ -11,7 +11,19 @@ interface QuickstartProps {
 
 export function Quickstart({ onOpenDocs }: QuickstartProps) {
   const [activeId, setActiveId] = useState(INTEGRATION_SNIPPETS[0].id);
+  const [installCopied, setInstallCopied] = useState(false);
   const snippet = INTEGRATION_SNIPPETS.find((s) => s.id === activeId) ?? INTEGRATION_SNIPPETS[0];
+
+  async function handleCopyInstall() {
+    if (!snippet.install) return;
+    try {
+      await navigator.clipboard.writeText(snippet.install);
+      setInstallCopied(true);
+      window.setTimeout(() => setInstallCopied(false), 1600);
+    } catch {
+      setInstallCopied(false);
+    }
+  }
 
   return (
     <section id="quickstart" className="section">
@@ -35,7 +47,10 @@ export function Quickstart({ onOpenDocs }: QuickstartProps) {
                     role="tab"
                     aria-selected={item.id === snippet.id}
                     className={`pill-tab ${item.id === snippet.id ? 'is-active' : ''}`}
-                    onClick={() => setActiveId(item.id)}
+                    onClick={() => {
+                      setActiveId(item.id);
+                      setInstallCopied(false);
+                    }}
                   >
                     {item.label}
                   </button>
@@ -45,6 +60,15 @@ export function Quickstart({ onOpenDocs }: QuickstartProps) {
               {snippet.install && (
                 <div className="quickstart-install">
                   <span className="tabular">{snippet.install}</span>
+                  <button
+                    type="button"
+                    className="code-block__copy"
+                    onClick={handleCopyInstall}
+                    aria-label={installCopied ? 'Install command copied' : 'Copy install command'}
+                  >
+                    {installCopied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                    <span>{installCopied ? 'Copied' : 'Copy'}</span>
+                  </button>
                 </div>
               )}
 
@@ -55,8 +79,8 @@ export function Quickstart({ onOpenDocs }: QuickstartProps) {
               <div className="aside-block">
                 <h3>White-Label Reference Apps</h3>
                 <p>
-                  Includes a configurable React + FastAPI web studio (<code>Model/web-app/</code>)
-                  and a native Kotlin + Jetpack Compose Android app (<code>Model/android-app/</code>)
+                  Includes a configurable React + FastAPI web studio (<code>web-app/</code>)
+                  and a native Kotlin + Jetpack Compose Android app (<code>android-app/</code>)
                   with offline ONNX inference.
                 </p>
               </div>

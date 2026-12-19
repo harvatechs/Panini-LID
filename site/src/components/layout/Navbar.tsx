@@ -1,4 +1,5 @@
 import { BookOpen, Moon, Sun } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { SITE_CONFIG } from '../../content/siteConfig';
 
 interface NavbarProps {
@@ -8,14 +9,49 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: '#lab', label: 'Live Lab' },
-  { href: '#architecture', label: 'Architecture' },
-  { href: '#benchmarks', label: 'Benchmarks' },
-  { href: '#languages', label: '99 Languages' },
-  { href: '#quickstart', label: 'Quickstart' },
+  { href: '#lab', id: 'lab', label: 'Live Lab' },
+  { href: '#architecture', id: 'architecture', label: 'Architecture' },
+  { href: '#benchmarks', id: 'benchmarks', label: 'Benchmarks' },
+  { href: '#languages', id: 'languages', label: '99 Languages' },
+  { href: '#quickstart', id: 'quickstart', label: 'Quickstart' },
 ];
 
 export function Navbar({ theme, onToggleTheme, onOpenDocs }: NavbarProps) {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeId, setActiveId] = useState<string>('');
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
+    );
+
+    for (const sec of sections) observer.observe(sec);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <header className="navbar">
       <div className="container navbar__inner">
@@ -27,7 +63,12 @@ export function Navbar({ theme, onToggleTheme, onOpenDocs }: NavbarProps) {
 
         <nav className="navbar__nav" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => (
-            <a key={item.href} href={item.href} className="navbar__link">
+            <a
+              key={item.href}
+              href={item.href}
+              className={`navbar__link ${activeId === item.id ? 'is-active' : ''}`}
+              aria-current={activeId === item.id ? 'true' : undefined}
+            >
               {item.label}
             </a>
           ))}
@@ -68,6 +109,11 @@ export function Navbar({ theme, onToggleTheme, onOpenDocs }: NavbarProps) {
           </a>
         </div>
       </div>
+      <div
+        className="navbar__progress"
+        aria-hidden="true"
+        style={{ transform: `scaleX(${scrollProgress})` }}
+      />
     </header>
   );
 }
